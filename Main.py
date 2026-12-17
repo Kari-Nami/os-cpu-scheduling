@@ -1,5 +1,4 @@
 import queue
-from pprint import pprint
 
 demo_processes = {
     "p1": {
@@ -28,7 +27,7 @@ print(demo_processes["p1"]["burst_time"])
 
 def print_processes(processes_ordered):
     for name, process in processes_ordered.items():
-        print(f"[{" " * process["burst_time"]}{name}{" " * process["burst_time"]}]", end="")
+        print(f"[{"_" * process["burst_time"]}{name} q={process["burst_time"]}{"_" * process["burst_time"]}]", end=" ")
 
 
 def pretty_print(processes):
@@ -44,7 +43,9 @@ def fcfs(processes: dict):
         waiting_processes.put({name: process})
 
     pretty_print(waiting_processes)
+    print_processes(processes)
 
-# print(demo_processes)
+
+
 
 fcfs(demo_processes)
