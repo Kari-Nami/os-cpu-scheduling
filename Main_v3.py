@@ -146,12 +146,12 @@ def round_robin(processes: list[Process], quantum: int):
             completed_process.completion_time = completion_time
             completed_process.waiting_time = waiting_time
             completed_process.slice_burst_time = quantum
-            completed_process.remaining_burst_time = completed_process.burst_time - quantum
+            completed_process.remaining_burst_time = completed_process.remaining_burst_time - quantum
             completed_processes.append(completed_process)
 
             # enqueue remaining slice
             unfinished_process: Process = copy.deepcopy(process)
-            unfinished_process.remaining_burst_time = completed_process.burst_time - quantum
+            unfinished_process.remaining_burst_time = completed_process.remaining_burst_time - quantum
             process_queue.put(unfinished_process)
 
         # if slice/process can finish in this quantum
@@ -165,7 +165,7 @@ def round_robin(processes: list[Process], quantum: int):
             # for all other processes
             else:
                 completion_time = completed_processes[-1].completion_time + process.remaining_burst_time
-                waiting_time = completion_time - process.remaining_burst_time - process.arrival_time
+                waiting_time = completion_time - process.burst_time - process.arrival_time
 
             # add completed process/slice to the list
             completed_process: Process = copy.deepcopy(process)
