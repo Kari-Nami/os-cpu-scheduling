@@ -94,12 +94,16 @@ def round_robin(processes, quantum):
             all_processes_done = True
             break
 
+        # if the remaining burst time is more than quantum, have to enqueue another slice
         if process["burst_time"] > quantum:
             remaining_time = process["burst_time"] - quantum
 
+            # for the first process since there are no previous processes to take into account
             if not completed_processes:
                 completion_time = quantum
                 waiting_time = 0
+
+            # for all other processes
             else:
                 completion_time = completed_processes[-1]["completion_time"] + quantum
                 waiting_time = completion_time - quantum - process["arrival_time"]
@@ -117,22 +121,27 @@ def round_robin(processes, quantum):
             process_queue.put({
                 "id": process["id"],
                 "arrival_time": process["arrival_time"],
-                "slice_burst_time": quantum,
-                "burst_time": remaining_time,
+                "slice_burst_time": remaining_time,
+                "burst_time": process["burst_time"],
                 "priority": process["priority"]
             })
 
+        # if slice/process can finish in this quantum
         else:
+            burst_time = process.get("slice_burst_time", "burst_time")
+            print(burst_time)
+
             if not completed_processes:
-                completion_time = process["burst_time"]
+                completion_time = burst_time
                 waiting_time = 0
             else:
-                completion_time = completed_processes[-1]["completion_time"] + process["burst_time"]
+                completion_time = completed_processes[-1]["completion_time"] + burst_time
                 waiting_time = completion_time - process["burst_time"] - process["arrival_time"]
 
             completed_processes.append({
                 "id": process["id"],
                 "arrival_time": process["arrival_time"],
+                "slice_burst_time": burst_time,
                 "burst_time": process["burst_time"],
                 "priority": process["priority"],
                 "completion_time": completion_time,
@@ -140,6 +149,15 @@ def round_robin(processes, quantum):
             })
 
     pretty_print(completed_processes)
+
+    # get waiting times
+    waiting_times = {}
+    for process in completed_processes:
+        waiting_times[process["id"]] = process["waiting_time"]
+
+    print(waiting_times)
+    print_processes(completed_processes)
+
 
 
 # fcfs(demo_processes)
