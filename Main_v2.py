@@ -1,4 +1,5 @@
 import queue
+from os import MFD_ALLOW_SEALING
 
 demo_processes = [
     {
@@ -47,7 +48,7 @@ def pretty_print(processes):
 
 # first-come first-serve scheduling
 def fcfs(processes: list):
-    processes.sort(key=lambda process: process["arrival_time"])
+    processes.sort(key=lambda process: process["arrival_time"]) # sort processes by their arrival time just in case
 
     pretty_print(processes)
 
@@ -66,7 +67,71 @@ def fcfs(processes: list):
     pretty_print(processes)
 
 
-def round_robin(processes, quanta)
+def round_robin(processes, quantum):
+    processes.sort(key=lambda process: process["arrival_time"]) # sort processes by their arrival time just in case
+
+    process_queue = queue.Queue()
+    for process in processes: process_queue.put(process)
+
+    # pretty_print(process_queue)
+
+    all_processes_done = False
+    completed_processes = []
+    while not all_processes_done:
+
+        if process_queue.qsize() > 0:
+            process = process_queue.get() # dequeue the first process in the queue
+            print(process)
+        else:
+            all_processes_done = True
+            break
+
+        if process["burst_time"] > quantum:
+            remaining_time = process["burst_time"] - quantum
+
+            if not completed_processes:
+                completion_time = quantum
+                waiting_time = 0
+            else:
+                completion_time = completed_processes[-1]["completion_time"] + quantum
+                waiting_time = completion_time - quantum - process["arrival_time"]
+
+            completed_processes.append({
+                "id": process["id"],
+                "arrival_time": process["arrival_time"],
+                "burst_time": quantum,
+                "priority": process["priority"],
+                "completion_time": completion_time,
+                "waiting_time": waiting_time
+            })
+
+            process_queue.put({
+                "id": process["id"],
+                "arrival_time": process["arrival_time"],
+                "burst_time": remaining_time,
+                "priority": process["priority"]
+            })
+
+        else:
+            if not completed_processes:
+                completion_time = process["burst_time"]
+                waiting_time = 0
+            else:
+                completion_time = completed_processes[-1]["completion_time"] + process["burst_time"]
+                waiting_time = completion_time - process["burst_time"] - process["arrival_time"]
+
+            completed_processes.append({
+                "id": process["id"],
+                "arrival_time": process["arrival_time"],
+                "burst_time": process["burst_time"],
+                "priority": process["priority"],
+                "completion_time": completion_time,
+                "waiting_time": waiting_time
+            })
+
+    pretty_print(completed_processes)
 
 
-fcfs(demo_processes)
+# fcfs(demo_processes)
+demo_quantum = 5
+round_robin(demo_processes, demo_quantum)
