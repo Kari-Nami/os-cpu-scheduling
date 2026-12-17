@@ -46,6 +46,14 @@ def pretty_print(processes):
         for i in processes.queue: print(i)
 
 
+def find_latest_arrival_time(processes):
+    latest_arrival_time = -1
+    for process in processes.queue:
+        latest_arrival_time = max(latest_arrival_time, process["arrival_time"])
+
+    return latest_arrival_time
+
+
 # first-come first-serve scheduling
 def fcfs(processes: list):
     processes.sort(key=lambda process: process["arrival_time"]) # sort processes by their arrival time just in case
@@ -99,7 +107,8 @@ def round_robin(processes, quantum):
             completed_processes.append({
                 "id": process["id"],
                 "arrival_time": process["arrival_time"],
-                "burst_time": quantum,
+                "slice_burst_time": quantum,
+                "burst_time": process["burst_time"],
                 "priority": process["priority"],
                 "completion_time": completion_time,
                 "waiting_time": waiting_time
@@ -108,6 +117,7 @@ def round_robin(processes, quantum):
             process_queue.put({
                 "id": process["id"],
                 "arrival_time": process["arrival_time"],
+                "slice_burst_time": quantum,
                 "burst_time": remaining_time,
                 "priority": process["priority"]
             })
