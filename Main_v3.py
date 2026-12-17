@@ -209,16 +209,16 @@ def round_robin(processes: list[Process], quantum: int):
 
 def take_process_input(scheduler):
     print(f"{scheduler:=^80}")
-    n_processes = int(input("How many processes do you want to input? "))
+    n_processes: int = int(input("How many processes do you want to input? "))
 
     processes: list[Process] = []
     for i in range(n_processes):
         print(f"{f" Defining process {i+1} ":-^80}")
 
-        process_id = input("What is the process ID? ")
-        process_arrival_time = input("What is the arrival time? ")
-        process_burst_time = input("What is the burst time? ")
-        process_priority = input("What is the priority? ")
+        process_id: str = input("What is the process ID? ")
+        process_arrival_time: int = int(input("What is the arrival time? "))
+        process_burst_time: int = int(input("What is the burst time? "))
+        process_priority: int = int(input("What is the priority? "))
 
         processes.append(Process(process_id, process_arrival_time, process_burst_time, process_priority))
 
