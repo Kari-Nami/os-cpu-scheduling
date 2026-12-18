@@ -65,7 +65,6 @@ def print_processes(processes: list[Process], scheduler: str):
         print("invalid input")
 
 
-
 # print waiting times prettily
 def print_waiting_times(waiting_times: dict):
     print("Waiting times:")
@@ -151,7 +150,7 @@ def round_robin(processes: list[Process], quantum: int):
 
             # enqueue remaining slice
             unfinished_process: Process = copy.deepcopy(process)
-            unfinished_process.remaining_burst_time = completed_process.remaining_burst_time - quantum
+            unfinished_process.remaining_burst_time = completed_process.remaining_burst_time
             process_queue.put(unfinished_process)
 
         # if slice/process can finish in this quantum
